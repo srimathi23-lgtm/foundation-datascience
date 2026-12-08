@@ -1,1 +1,92 @@
+[1] Great discoveries per year, 1860-1959: 100 years
+Mean = 3.10, variance = 5.08 (Poisson expects them to be equal)
+Years with 0, 1, 2, ... discoveries:
+           0  1    2    3    4    5   6   7 8   9  10 11 12
+observed 9.0 12 26.0 20.0 12.0  7.0 6.0 4.0 1 1.0 1.0  0  1
+expected 4.5 14 21.6 22.4 17.3 10.7 5.6 2.5 1 0.3 0.1  0  0
+P(more than 6 discoveries in a year) = 0.0388
+P(no discovery in a year)            = 0.0450
+90% of years have at most 5 discoveries
+Simulated 1000 Poisson years: mean = 3.06, variance = 2.90
+Chi-square goodness of fit: X2 = 7.56, df = 4, p = 0.1090
+
+[2] Ground-beef serving sizes (g): 254 servings
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  10.00   50.00   79.00   73.65  100.00  200.00 
+Method-of-moments start: 4.2118 0.0572 
+optim() estimates:
+      estimate std_error
+shape  4.21183   0.35935
+rate   0.05720   0.00518
+Maximised log-likelihood: -1253.796 | converged: TRUE 
+MASS::fitdistr check:
+      shape         rate    
+  4.211833392   0.057196572 
+ (0.359345474) (0.005181243)
+
+[3] Goodness of fit:
+                 gamma   Weibull log-normal
+AIC          2511.2502 2514.4494  2526.6386
+BIC          2518.3249 2521.5241  2533.7133
+KS_statistic    0.1281    0.1397     0.1493
+KS test decision:
+     gamma    Weibull log-normal 
+"rejected" "rejected" "rejected" 
+Best by AIC: gamma 
+
+[4] Sample median: 79 g | bootstrap SE: 6.614 
+BOOTSTRAP CONFIDENCE INTERVAL CALCULATIONS
+Based on 2000 bootstrap replicates
+
+CALL : 
+boot.ci(boot.out = b, type = c("perc", "bca"))
+
+Intervals : 
+Level     Percentile            BCa          
+95%   (60, 80 )   (60, 80 )  
+Calculations and Intervals on Original Scale
+
+[5] Chick weights by feed:
+       feed weight.n weight.mean weight.sd
+1    casein     12.0       323.6      64.4
+2 horsebean     10.0       160.2      38.6
+3   linseed     12.0       218.8      52.2
+4  meatmeal     11.0       276.9      64.9
+5   soybean     14.0       246.4      54.1
+6 sunflower     12.0       328.9      48.8
+            Df Sum Sq Mean Sq F value   Pr(>F)    
+feed         5 231129   46226   15.37 5.94e-10 ***
+Residuals   65 195556    3009                     
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+Normality of residuals:
+
+	Shapiro-Wilk normality test
+
+data:  residuals(fit)
+W = 0.98616, p-value = 0.6272
+
+Equal variances:
+
+	Bartlett test of homogeneity of variances
+
+data:  weight by feed
+Bartlett's K-squared = 3.2597, df = 5, p-value = 0.66
+
+Tukey HSD - significant pairs (adjusted p < 0.05):
+                         diff       lwr      upr  p adj
+horsebean-casein    -163.3833 -232.3469 -94.4198 0.0000
+linseed-casein      -104.8333 -170.5875 -39.0792 0.0002
+soybean-casein       -77.1548 -140.5171 -13.7925 0.0084
+meatmeal-horsebean   116.7091   46.3351 187.0831 0.0001
+soybean-horsebean     86.2286   19.5417 152.9155 0.0042
+sunflower-horsebean  168.7167   99.7531 237.6802 0.0000
+sunflower-linseed    110.1667   44.4125 175.9208 0.0001
+sunflower-soybean     82.4881   19.1258 145.8504 0.0039
+Non-parametric check:
+
+	Kruskal-Wallis rank sum test
+
+data:  weight by feed
+Kruskal-Wallis chi-squared = 37.343, df = 5, p-value = 5.113e-07
 
