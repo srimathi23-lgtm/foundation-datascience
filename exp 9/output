@@ -1,1 +1,132 @@
+[1] Factor columns in diamonds:
+  cut      ordered = TRUE | levels: Fair < Good < Very Good < Premium < Ideal
+  color    ordered = TRUE | levels: D < E < F < G < H < I < J
+  clarity  ordered = TRUE | levels: I1 < SI2 < SI1 < VS2 < VS1 < VVS2 < VVS1 < IF
 
+Unordered copy of cut, reference level moved to 'Ideal': Ideal Fair Good Very Good Premium 
+Clarity collapsed into 3 levels:
+clarity3
+  Low   Mid  High 
+23000 20429 10511 
+Carat weight banded with cut():
+carat_band
+ <0.5 0.5-1 1-1.5 1.5-2    2+ 
+17674 17206 12825  4081  2154 
+
+Median price by cut and carat band:
+          <0.5  0.5-1 1-1.5   1.5-2      2+
+Fair       830 2221.0  4209  7521.5 12454.0
+Good       645 2362.0  4899  9086.0 14998.0
+Very Good  661 2422.0  5600 10522.0 15642.0
+Premium    802 2340.5  5445 10743.0 15184.5
+Ideal      808 2241.0  6323 11379.0 15908.0
+
+[2] model.matrix for the 5 cut levels
+Polynomial contrasts (default for ordered factors):
+  (Intercept)  cut.L  cut.Q  cut.C  cut^4
+1           1 -0.632  0.535 -0.316  0.120
+2           1 -0.316 -0.267  0.632 -0.478
+3           1  0.000 -0.535  0.000  0.717
+4           1  0.316 -0.267 -0.632 -0.478
+5           1  0.632  0.535  0.316  0.120
+attr(,"assign")
+[1] 0 1 1 1 1
+attr(,"contrasts")
+attr(,"contrasts")$cut
+[1] "contr.poly"
+
+Treatment contrasts (dummy variables, first level = baseline):
+  (Intercept) cutGood cutVery Good cutPremium cutIdeal
+1           1       0            0          0        0
+2           1       1            0          0        0
+3           1       0            1          0        0
+4           1       0            0          1        0
+5           1       0            0          0        1
+attr(,"assign")
+[1] 0 1 1 1 1
+attr(,"contrasts")
+attr(,"contrasts")$cut
+[1] "contr.treatment"
+
+Sum-to-zero contrasts (effects relative to the grand mean):
+  (Intercept) cut1 cut2 cut3 cut4
+1           1    1    0    0    0
+2           1    0    1    0    0
+3           1    0    0    1    0
+4           1    0    0    0    1
+5           1   -1   -1   -1   -1
+attr(,"assign")
+[1] 0 1 1 1 1
+attr(,"contrasts")
+attr(,"contrasts")$cut
+[1] "contr.sum"
+
+
+[3] Coefficients for cut under each scheme:
+  polynomial :
+  cut.L   cut.Q   cut.C   cut^4 
+ 0.1207 -0.0351  0.0135 -0.0016 
+  treatment :
+     cutGood cutVery Good   cutPremium     cutIdeal 
+      0.0800       0.1172       0.1393       0.1612 
+  sum :
+   cut1    cut2    cut3    cut4 
+-0.0996 -0.0195  0.0176  0.0398 
+R-squared: 0.98262 0.98262 0.98262 
+Fitted values identical across schemes: TRUE 
+Treatment coding: 'Ideal' cut costs 17.5 % more than 'Fair' at the same carat, colour and clarity.
+
+[4] Housing survey: 1681 tenants in 72 cells
+Sat is ordered: TRUE | levels: Low Medium High 
+Call:
+polr(formula = Sat ~ Infl + Type + Cont, data = housing, weights = Freq, 
+    Hess = TRUE)
+
+Coefficients:
+                Value Std. Error t value
+InflMedium     0.5664    0.10465   5.412
+InflHigh       1.2888    0.12716  10.136
+TypeApartment -0.5724    0.11924  -4.800
+TypeAtrium    -0.3662    0.15517  -2.360
+TypeTerrace   -1.0910    0.15149  -7.202
+ContHigh       0.3603    0.09554   3.771
+
+Intercepts:
+            Value   Std. Error t value
+Low|Medium  -0.4961  0.1248    -3.9739
+Medium|High  0.6907  0.1255     5.5049
+
+Residual Deviance: 3479.149 
+AIC: 3495.149 
+Odds ratios with 95% CI (OR > 1 = higher satisfaction more likely):
+                 OR 2.5 % 97.5 %
+InflMedium    1.762 1.436  2.164
+InflHigh      3.628 2.832  4.663
+TypeApartment 0.564 0.446  0.712
+TypeAtrium    0.693 0.511  0.940
+TypeTerrace   0.336 0.249  0.451
+ContHigh      1.434 1.189  1.730
+
+Predicted satisfaction probabilities, tower block tenants with high contact:
+    Infl  Type Cont   Low Medium  High
+1    Low Tower High 0.298  0.284 0.418
+2 Medium Tower High 0.194  0.247 0.559
+3   High Tower High 0.105  0.172 0.723
+
+AIC - proportional odds: 3495.15 | multinomial: 3498.08 
+Parameters - proportional odds: 8 | multinomial: 14 
+Likelihood-ratio test: chi-sq = 9.07, df = 6, p = 0.1699
+
+[5] Pitfall 1 - numbers stored as a factor (mtcars$cyl):
+  levels: 4 6 8 
+  as.numeric(cyl_f)[1:6]               : 2 2 1 2 3 2  <- level codes!
+  as.numeric(as.character(cyl_f))[1:6] : 6 6 4 6 8 6 
+  mean wrong: 2.09375 | mean right: 6.1875 
+Pitfall 2 - unused levels after subsetting to Ideal and Premium:
+
+     Fair      Good Very Good   Premium     Ideal 
+        0         0         0     13791     21551 
+After droplevels():
+
+Premium   Ideal 
+  13791   21551 
