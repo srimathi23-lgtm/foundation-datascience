@@ -1,1 +1,53 @@
+EXPERIMENT 14 - Hadoop Streaming Scripts in R for an Inverted Index
+===================================================================
 
+[1] Input file: 62279 non-empty lines, 4.43 MB
+
+  EMM   MAP   NOA   PAP   PER   SAS 
+13683 13410  6659 10721  7210 10596 
+Input splits:
+         split lines                         first_line
+1 split_01.txt 14495    SAS | 1 | SENSE AND SENSIBILITY
+2 split_02.txt 14219 PAP | 4801 | of her sister's ready
+3 split_03.txt 14105 MAP | 8581 | account, it ought not
+4 split_04.txt 14170 EMM | 9637 | disengaged day!--A wo
+5 split_05.txt  5290 PER | 2214 | "But I hate to hear y
+
+[2] mapper.R and [3] reducer.R written to output/exp14_job
+
+[4] Map phase: 5 mappers emitted 320751 pairs
+Sample mapper output:
+[1] "sense\tSAS:1"       "sensibility\tSAS:1" "jane\tSAS:3"        "austen\tSAS:3"     
+[5] "chapter\tSAS:10"   
+Shuffle-sort done; reduce phase wrote 13548 index entries in 14.7 seconds
+
+[5] Index entries: 13548 | most frequent words:
+ word df total                                              tf
+  mrs  6  2448 EMM=701,MAP=408,NOA=175,PAP=343,PER=291,SAS=530
+ will  6  2239 EMM=573,MAP=501,NOA=220,PAP=415,PER=167,SAS=363
+ must  6  2085 EMM=571,MAP=505,NOA=190,PAP=308,PER=228,SAS=283
+ said  6  2043 EMM=484,MAP=408,NOA=180,PAP=401,PER=173,SAS=397
+ much  6  1937 EMM=486,MAP=458,NOA=170,PAP=328,PER=205,SAS=290
+  one  6  1896 EMM=458,MAP=389,NOA=207,PAP=273,PER=238,SAS=331
+ miss  6  1860 EMM=602,MAP=434,NOA=206,PAP=283,PER=125,SAS=210
+ well  6  1525 EMM=403,MAP=324,NOA=171,PAP=224,PER=163,SAS=240
+
+Query 'pride':
+  word df total                                       tf
+ pride  6   116 EMM=18,MAP=11,NOA=14,PAP=48,PER=17,SAS=8
+AND query 'elizabeth darcy': lines containing both words = 24 
+  PAP:343 -> Mr. Bingley followed his advice. Mr. Darcy walked off; and Elizabeth 
+  PAP:850 -> "Mr. Darcy is all politeness," said Elizabeth, smiling. 
+  PAP:1489 -> Mr. Darcy with a very expressive smile. Elizabeth, for the sake of 
+
+TF-IDF ranking of books for the query 'navy captain':
+  PER   NOA   MAP   PAP   SAS   EMM 
+64.25  5.11  4.89  0.73  0.69  0.55 
+
+Command to run the same job on a Hadoop cluster:
+hdfs dfs -put austen_input.txt /user/student/austen/
+hadoop jar $HADOOP_HOME/share/hadoop/tools/lib/hadoop-streaming-*.jar \
+  -files mapper.R,reducer.R,stopwords.txt \
+  -input /user/student/austen/austen_input.txt -output /user/student/austen_index \
+  -mapper "Rscript mapper.R stopwords.txt" -reducer "Rscript reducer.R"
+> 
