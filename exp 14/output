@@ -1,0 +1,65 @@
+EXPERIMENT 13 - MapReduce Phases, Combiners and Partitioners in R
+=================================================================
+
+Weather records: 26115 | airports: EWR, JFK, LGA 
+
+[1] Records per input split: 4353 4352 4353 4352 4352 4353 
+Pairs emitted by each mapper: 4353 4351 4353 4352 4352 4353 
+First pairs from mapper 1:
+    key value
+ EWR-01 39.02
+ EWR-01 39.02
+ EWR-01 39.02
+ EWR-01 39.92
+
+[2] After shuffle-sort: 36 keys; values for key 'EWR-01' (first 8):
+[1] 39.02 39.02 39.02 39.92 39.02 37.94 39.02 39.92
+Reducer output (first 6 keys, temperature in F):
+         max   min  mean   n
+EWR-01 64.40 10.94 35.56 742
+EWR-02 55.94 15.98 34.26 669
+EWR-03 60.08 26.06 40.12 743
+EWR-04 84.02 30.92 52.98 720
+EWR-05 93.02 42.98 63.32 744
+EWR-06 93.92 55.04 73.27 720
+Means match aggregate(): TRUE 
+
+[3] Keys that span more than one split: 5 
+Keys where averaging the averages is wrong:
+    key true_mean avg_of_avgs  error
+ EWR-07     80.70       78.20 -2.507
+ JFK-01     35.39       37.20  1.812
+ JFK-07     78.73       76.05 -2.683
+ LGA-01     35.96       37.94  1.978
+ LGA-07     80.76       78.02 -2.742
+Sum/count combiner equals the true mean for every key: TRUE 
+
+[4] Pairs sent to the shuffle:
+                method pairs size_KB
+           no combiner 26114  2042.9
+ combiner (sum, count)    41     6.3
+   in-mapper combining    41     6.4
+In-mapper result equals reducer result: TRUE 
+
+[5] Flights: 336776 records, keyed by 105 destinations
+Busiest destinations:
+fl_keys
+  ORD   ATL   LAX   BOS   MCO 
+17283 17215 16174 15508 14082 
+Records per reducer (3 reducers): 121315 102345 113116 
+Imbalance (max / mean load) = 1.08
+Keys per reducer: 40 23 42 
+Busiest destination on each reducer: ATL ORD CLT 
+
+Imbalance (max / mean load) as the number of reducers grows:
+ reducers plain_hash salted_top10 load_aware ORD_vs_mean_load
+        3       1.08         1.11       1.00            0.154
+        6       1.28         1.18       1.00            0.308
+       12       1.77         1.37       1.00            0.616
+       20       2.67         1.70       1.03            1.026
+       30       3.65         2.16       1.54            1.540
+With 3 reducers the plain hash is already close to even. With 20 or more, one hot key
+(ORD) carries more than an average reducer's share, so only splitting the key helps.
+
+20 reducers - busiest reducer: plain hash 44947 | salted 28607 | load-aware 17283 records
+(After salting, a second small job merges the sub-keys, e.g. ORD#1..ORD#20 -> ORD.)
