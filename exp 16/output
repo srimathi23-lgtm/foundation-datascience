@@ -1,1 +1,82 @@
+EXPERIMENT 16 - Relational Algebra Operations using MapReduce
+=============================================================
 
+babynames: 1,924,665 rows, 1880 - 2017 
+Relation R (1990): 24719 tuples | Relation S (2015): 33098 tuples
+     name sex     n
+  Jessica   F 46475
+   Ashley   F 45558
+ Brittany   F 36538
+
+[1] Selection: sigma(n > 5000)(R)
+  map output (first 4 of 145 pairs):
+        key value
+  Jessica/F 46475
+   Ashley/F 45558
+ Brittany/F 36538
+   Amanda/F 34408
+  tuples selected: 145 
+  matches base R subset(): TRUE 
+  top five:
+           key value
+     Michael/M 65282
+ Christopher/M 52332
+     Jessica/F 46475
+      Ashley/F 45558
+     Matthew/M 44800
+
+[2] Projection: pi(name)(R) - names given to both sexes appear twice in R
+  map output (first 4 of 24719 pairs):
+      key    value
+  Jessica  Jessica
+   Ashley   Ashley
+ Brittany Brittany
+   Amanda   Amanda
+  shuffle:  22678 distinct keys
+  tuples in R: 24719 | distinct names after projection: 22678 | duplicates removed: 2041 
+  matches base R unique(): TRUE 
+  examples of names used for both sexes: Jessica, Ashley, Brittany, Amanda, Samantha, Sarah, Stephanie, Jennifer 
+
+[3] Union: pi(name)(R) U pi(name)(S)
+  map output (first 4 of 57817 pairs):
+      key value
+  Jessica     R
+   Ashley     R
+ Brittany     R
+   Amanda     R
+  shuffle:  40537 distinct keys
+  names in either year: 40537 | matches union(): TRUE 
+
+    Intersection: pi(name)(R) n pi(name)(S)
+  names in both years: 12724 | matches intersect(): TRUE 
+
+[4] Difference: pi(name)(R) - pi(name)(S)
+  names used in 1990 but not in 2015: 9954 | matches setdiff(): TRUE 
+  most popular 1990 names that had disappeared by 2015:
+      name   n
+  Shaniqua 842
+   Brittni 746
+   Kirstie 537
+    Keshia 385
+    Shante 375
+    Britni 370
+   Latifah 300
+  Brittnee 294
+   Shanika 288
+ Cassondra 287
+  (reverse difference, new in 2015: 17859 names)
+
+[5] Summary:
+ operation          mapper_emits              reducer_rule         result_size
+ Selection n > 5000 (name/sex, n) if n > 5000 none (map-only)        145      
+ Projection on name (name, name)              emit key once        22678      
+ Union              (name, tag)               emit key once        40537      
+ Intersection       (name, tag)               emit if tags R and S 12724      
+ Difference R - S   (name, tag)               emit if only tag R    9954      
+ base_R_size
+   145      
+ 22678      
+ 40537      
+ 12724      
+  9954      
+All results agree with base R: TRUE 
