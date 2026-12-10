@@ -1,1 +1,52 @@
+EXPERIMENT 15 - Matrix-Matrix Multiplication using MapReduce
+============================================================
 
+[1] R:  943 users x 1664 movies, 99392 non-zero ratings ( 6.33 % filled)
+    G:  1664 movies x 19 genres, 2863 non-zero genre flags
+Genres: unknown, Action, Adventure, Animation, Children's, Comedy, Crime, Documentary, Drama, Fantasy, Film-Noir, Horror, Musical, Mystery, Romance, Sci-Fi, Thriller, War, Western 
+First records of R:
+ m i j v
+ R 1 1 5
+ R 2 1 4
+ R 5 1 4
+First records of G:
+ m    j k v
+ G  267 1 1
+ G 1363 1 1
+ G    2 2 1
+
+[2] Job 1 map: every entry keyed by its movie index j -> 102255 pairs
+Job 1 reduce: products r_ij * g_jk emitted = 211478 
+ i k prod
+ 1 6    5
+ 1 5    5
+ 1 4    5
+ 2 6    4
+
+[3] Job 2 reduce: cells of P computed = 14236 in 1.17 s
+  unknown Action Adventure Animation Children's Comedy
+1       4    250       123        40         55    316
+2       0     38        13         4         12     61
+3       0     39        14         0          0     31
+4       0     31        14         0          0     20
+5       4    176       107        53         71    246
+
+[4] One-pass map (first 200 users): R entries sent to 19 cells each, G entries to 200 cells each -> 945209 pairs
+One-pass reduce done in 3.28 s
+
+[5] Two-pass result equals R %*% G : TRUE 
+One-pass result equals R %*% G (first 200 users): TRUE 
+Key-value pairs sent through the shuffle for the full 943 x 19 product:
+            method map_pairs_full_data jobs
+ Two-pass (2 jobs)             313,733    2
+  One-pass (1 job)           4,588,257    1
+
+Each user's top genre by total rating weight (number of users):
+top_genre
+     Drama     Action     Comedy   Thriller    Romance     Horror  Adventure Children's 
+       615        128        105         72         11          7          3          2 
+
+User 1 genre profile (share of rating weight):
+   Drama   Comedy   Action Thriller   Sci-Fi  Romance 
+   0.201    0.153    0.121    0.091    0.083    0.081 
+> 
