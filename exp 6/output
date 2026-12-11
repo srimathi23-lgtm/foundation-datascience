@@ -1,1 +1,25 @@
+> source("~/exp 6.R")
+Model 1: Marks ~ Hours
+(Intercept)       Hours 
+    25.4870      5.2925 
 
+Model 2: Marks ~ Hours + Attendance
+(Intercept)       Hours  Attendance 
+    -2.0063      3.8050      0.4860 
+
+R-squared   M1: 0.9634  M2: 0.9978 
+Adj R-sq    M1: 0.9598  M2: 0.9973 
+Train RMSE  M1: 3.202  M2: 0.783 
+Test  RMSE  M1: 2.127  M2: 1.001 
+AIC         M1: 67.98  M2: 36.2 
+
+Prediction for a student with 9 hours and 80% attendance (Model 2):
+    1 
+71.12 
+
+Test set actual vs predicted (Model 1):
+   Actual Predicted
+3      48     46.66
+8      72     73.12
+13     54     57.24
+> 
