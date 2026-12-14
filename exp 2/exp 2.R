@@ -1,3 +1,4 @@
+# 5/12/2026
 # Experiment 2: Data Collection and Preparation
 survey <- data.frame(
   Customer_ID     = c(1,2,3,4,5,6,7,8,9,10,11,12,5),
