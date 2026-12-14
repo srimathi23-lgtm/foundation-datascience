@@ -1,3 +1,4 @@
+# 7/12/2026
 # Experiment 6: Linear Regression - building, evaluating and choosing models
 Hours      <- c(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 4, 6, 8, 10)
 Attendance <- c(60, 65, 70, 62, 75, 80, 78, 85, 88, 90, 95, 85, 68, 72, 92)
