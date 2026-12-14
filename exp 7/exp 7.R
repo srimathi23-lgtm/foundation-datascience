@@ -1,3 +1,4 @@
+# 9/12/2026
 # Experiment 7: Logistic Regression - classification and model validation
 Hours  <- c(1,2,3,4,5,6,7,8,9,10,2,4,5,6,3,7,8,9,1,5,6,4,7,10)
 Attend <- c(50,55,60,72,58,65,80,75,85,90,78,62,70,82,55,68,88,92,65,60,74,80,60,95)
